@@ -5,6 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
 	dgcoll "github.com/darwinOrg/go-common/collection"
 	dgctx "github.com/darwinOrg/go-common/context"
 	dgerr "github.com/darwinOrg/go-common/enums/error"
@@ -13,13 +21,6 @@ import (
 	dghttp "github.com/darwinOrg/go-httpclient"
 	dglogger "github.com/darwinOrg/go-logger"
 	"github.com/google/uuid"
-	"io"
-	"net/http"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-	"unicode/utf8"
 )
 
 const (
@@ -244,9 +245,7 @@ func (c *Client) GetAsrResult(ctx *dgctx.DgContext, orderId string) (*AsrResult,
 	signature := c.GenerateSignature(params)
 	resultUrl := c.Config.Host + "/v2/getResult?" + formUrlString
 
-	dghttp.SetHttpClient(ctx, dghttp.Client11)
-	defer dghttp.SetHttpClient(ctx, nil)
-	ret, err := dghttp.DoGetToStruct[AsrResult](ctx, resultUrl, nil, map[string]string{"signature": signature})
+	ret, err := dghttp.Client11.DoGetToStruct[AsrResult](ctx, resultUrl, nil, map[string]string{"signature": signature})
 	if err != nil {
 		dglogger.Errorf(ctx, "dghttp.DoGetToStruct error | resultUrl: %s | err: %v", resultUrl, err)
 		return nil, err
